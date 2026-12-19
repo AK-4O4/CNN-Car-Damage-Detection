@@ -1,0 +1,19 @@
+{
+    "class_names": [
+        "dent",
+        "scratch",
+        "crack",
+        "glass_shatter",
+        "lamp_broken",
+        "tire_flat"
+    ],
+    "thresholds": {
+        "dent": 0.25,
+        "scratch": 0.19,
+        "crack": 0.21,
+        "glass_shatter": 0.73,
+        "lamp_broken": 0.33,
+        "tire_flat": 0.41
+    },
+    "image_size": 256
+}

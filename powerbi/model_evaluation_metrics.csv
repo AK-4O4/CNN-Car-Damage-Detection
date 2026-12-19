@@ -1,0 +1,11 @@
+category,damage_class,support,default_threshold,default_precision,default_recall,default_f1,tuned_threshold,tuned_precision,tuned_recall,tuned_f1,val_f1,notes
+per_class,dent,157,0.50,0.60,0.46,0.53,0.25,0.51,0.88,0.64,0.660,"Validation-tuned threshold (0.25) raises recall +42pp and F1 +0.11 on test set"
+per_class,scratch,183,0.50,0.61,0.63,0.62,0.19,0.59,0.94,0.72,0.748,"Highest support class (183); tuned recall reaches 0.94 (+0.10 F1)"
+per_class,crack,48,0.50,0.00,0.00,0.00,0.21,0.21,0.54,0.30,0.397,"Minority fine-texture class (48 samples); recovers from 0.00 F1 at 0.50 to 0.30 F1 at 0.21"
+per_class,glass_shatter,71,0.50,0.69,0.90,0.78,0.73,0.79,0.76,0.78,0.840,"High-severity safety class; tuned threshold (0.73) boosts precision +10pp while preserving 0.78 F1"
+per_class,lamp_broken,65,0.50,0.59,0.35,0.44,0.33,0.52,0.63,0.57,0.642,"Tuned threshold (0.33) raises recall +28pp and F1 +0.13"
+per_class,tire_flat,31,0.50,0.92,0.77,0.84,0.41,0.89,0.81,0.85,0.821,"Lowest support (31) but strongest F1 (0.85); roadworthiness-critical"
+aggregate,micro_avg,555,0.50,0.64,0.54,0.59,,0.53,0.82,0.64,,"Micro-averaged across 555 positive damage labels in 774 test images (374 damaged + 400 undamaged)"
+aggregate,macro_avg,555,0.50,0.57,0.52,0.54,,0.58,0.76,0.64,,"Unweighted mean across all 6 classes; Macro F1 improves +10pp (0.54 -> 0.64) after validation tuning"
+aggregate,weighted_avg,555,0.50,0.58,0.54,0.55,,0.57,0.82,0.66,,"Support-weighted mean across 555 positive damage labels; Weighted F1 improves +11pp (0.55 -> 0.66)"
+aggregate,undamaged_clean_accuracy,400,0.50,,0.9875,,,,0.9675,,,"Clean-car specificity (all 6 heads < threshold) on 400 undamaged test cars: 395/400 (0.9875) default vs 387/400 (0.9675) tuned"

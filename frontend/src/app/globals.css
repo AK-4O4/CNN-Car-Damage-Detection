@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --surface-canvas: #F9F7F7;
+  --surface-card: #FFFFFF;
+  --surface-muted: #F1F4F8;
+  --surface-hover: #E9EEF5;
+  --border-subtle: #DCE3EC;
+  --border-strong: #C3CEDD;
+  --text-primary: #0D1B2E;
+  --text-secondary: #3D5068;
+  --text-muted: #5C6F87;
+  --accent-cobalt: #3F72AF;
+  --accent-cobalt-hover: #315E94;
+}
+
+.dark {
+  --surface-canvas: #0D1B2E;
+  --surface-card: #152338;
+  --surface-muted: #27374D;
+  --surface-hover: #2E415B;
+  --border-subtle: #283A52;
+  --border-strong: #3A506D;
+  --text-primary: #F9F7F7;
+  --text-secondary: #CBD6E4;
+  --text-muted: #94A7BE;
+  --accent-cobalt: #3F72AF;
+  --accent-cobalt-hover: #4D83C4;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom crisp scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Print stylesheet: isolate Printable Repair Work Order cleanly */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0D1B2E !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-work-order-root {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #0D1B2E !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+}

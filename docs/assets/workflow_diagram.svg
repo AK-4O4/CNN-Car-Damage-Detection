@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 720" width="1400" height="720">
+  <defs>
+    <style>
+      .title { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 23px; font-weight: 700; fill: #18181B; }
+      .subtitle { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 13.5px; font-weight: 400; fill: #52525B; }
+      .phase-pill { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 12px; font-weight: 600; }
+      .badge-num { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .card-title { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 16.5px; font-weight: 700; fill: #18181B; }
+      .card-pill { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 13px; font-weight: 600; }
+      .card-line { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 13px; font-weight: 400; fill: #3F3F46; }
+      .rail-txt { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #064E3B; }
+      .arrow-lbl { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #0F766E; }
+      .arrow-lbl-sub { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 10.5px; font-weight: 600; fill: #52525B; }
+      .footer-lbl { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #18181B; }
+      .footer-sub { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 12.5px; font-weight: 500; fill: #52525B; }
+      .chip-txt { font-family: "Consolas", "Segoe UI", monospace; font-size: 12px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="720" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="40" y="46" class="title">End-to-end fleet damage detection and repair pipeline</text>
+  <text x="40" y="70" class="subtitle">Stages 1 to 4 train and calibrate CustomCarDamageCNN on Colab T4. Stages 5 and 6 run deterministic triage and live Power BI sync.</text>
+
+  <rect x="920" y="28" width="222" height="28" rx="14" fill="#ECFDF5" stroke="#0F766E" stroke-opacity="0.35" stroke-width="1"/>
+  <circle cx="936" cy="42" r="4.5" fill="#0F766E"/>
+  <text x="948" y="46" class="phase-pill" fill="#0F766E">Stages 1 to 4: Training &amp; Tuning</text>
+
+  <rect x="1154" y="28" width="206" height="28" rx="14" fill="#FFF7ED" stroke="#EA580C" stroke-opacity="0.35" stroke-width="1"/>
+  <circle cx="1170" cy="42" r="4.5" fill="#EA580C"/>
+  <text x="1182" y="46" class="phase-pill" fill="#EA580C">Stages 5 to 6: Live Production</text>
+
+  <!-- Row 1 -->
+  
+  <g>
+    <rect x="40" y="102" width="394" height="212" rx="12" fill="#FFFFFF" stroke="#DCE4E1" stroke-width="1.5"/>
+    <path d="M 52 102 H 422 Q 434 102 434 114 V 116 H 40 V 114 Q 40 102 52 102 Z" fill="#0F766E"/>
+    <rect x="60" y="130" width="34" height="28" rx="7" fill="#0F766E"/>
+    <text x="77" y="149" text-anchor="middle" class="badge-num">01</text>
+    <text x="104" y="149" class="card-title">Multi-source dataset</text>
+    <rect x="60" y="170" width="354" height="32" rx="7" fill="#ECFDF5" stroke="#0F766E" stroke-opacity="0.25" stroke-width="1"/>
+    <text x="72" y="191" class="card-pill" fill="#0F766E">8,000 labeled vehicle images</text>
+    <circle cx="64" cy="226" r="3" fill="#0F766E"/><text x="76" y="230" class="card-line">CarDD damage: 4,000 images (6 classes)</text><circle cx="64" cy="251" r="3" fill="#0F766E"/><text x="76" y="255" class="card-line">Kaggle 01-whole (991) + Stanford (3,009)</text><circle cx="64" cy="276" r="3" fill="#0F766E"/><text x="76" y="280" class="card-line">Balanced 50% damaged vs 50% clean</text>
+  </g>
+  
+  <g>
+    <line x1="439" y1="208" x2="489" y2="208" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="488,202 498,208 488,214" fill="#0F766E"/>
+    
+  </g>
+  
+  <g>
+    <rect x="503" y="102" width="394" height="212" rx="12" fill="#FFFFFF" stroke="#DCE4E1" stroke-width="1.5"/>
+    <path d="M 515 102 H 885 Q 897 102 897 114 V 116 H 503 V 114 Q 503 102 515 102 Z" fill="#0F766E"/>
+    <rect x="523" y="130" width="34" height="28" rx="7" fill="#0F766E"/>
+    <text x="540" y="149" text-anchor="middle" class="badge-num">02</text>
+    <text x="567" y="149" class="card-title">Split and preprocess</text>
+    <rect x="523" y="170" width="354" height="32" rx="7" fill="#ECFDF5" stroke="#0F766E" stroke-opacity="0.25" stroke-width="1"/>
+    <text x="535" y="191" class="card-pill" fill="#0F766E">5,616 Train / 1,610 Val / 774 Test</text>
+    <circle cx="527" cy="226" r="3" fill="#0F766E"/><text x="539" y="230" class="card-line">256x256 tf.image.resize_with_pad, [0, 1]</text><circle cx="527" cy="251" r="3" fill="#0F766E"/><text x="539" y="255" class="card-line">Train-only flips, rotation, zoom, contrast</text><circle cx="527" cy="276" r="3" fill="#0F766E"/><text x="539" y="280" class="card-line">Val and Test stay unaugmented</text>
+  </g>
+  
+  <g>
+    <line x1="902" y1="208" x2="952" y2="208" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="951,202 961,208 951,214" fill="#0F766E"/>
+    
+  </g>
+  
+  <g>
+    <rect x="966" y="102" width="394" height="212" rx="12" fill="#FFFFFF" stroke="#DCE4E1" stroke-width="1.5"/>
+    <path d="M 978 102 H 1348 Q 1360 102 1360 114 V 116 H 966 V 114 Q 966 102 978 102 Z" fill="#064E3B"/>
+    <rect x="986" y="130" width="34" height="28" rx="7" fill="#064E3B"/>
+    <text x="1003" y="149" text-anchor="middle" class="badge-num">03</text>
+    <text x="1030" y="149" class="card-title">CustomCarDamageCNN</text>
+    <rect x="986" y="170" width="354" height="32" rx="7" fill="#CCFBF1" stroke="#064E3B" stroke-opacity="0.25" stroke-width="1"/>
+    <text x="998" y="191" class="card-pill" fill="#064E3B">792,934 params (3.02 MB)</text>
+    <circle cx="990" cy="226" r="3" fill="#064E3B"/><text x="1002" y="230" class="card-line">5 Conv2D blocks (32, 64, 128, 192, 256)</text><circle cx="990" cy="251" r="3" fill="#064E3B"/><text x="1002" y="255" class="card-line">BatchNorm, Dropout, GAP + Dense(128)</text><circle cx="990" cy="276" r="3" fill="#064E3B"/><text x="1002" y="280" class="card-line">6-head Sigmoid, BCE label smoothing 0.05</text>
+  </g>
+
+  <!-- Z-connector from Stage 3 bottom to Stage 4 top -->
+  <path d="M 1163 314 V 351 H 237 V 378" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="231,377 237,387 243,377" fill="#0F766E"/>
+  <rect x="385" y="336" width="630" height="30" rx="15" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="700" y="355" text-anchor="middle" class="rail-txt">Best val_auc checkpoint at epoch 34 (0.9308) -&gt; best_cardd_cnn.keras + 1,610 Val images</text>
+
+  <!-- Row 2 -->
+  
+  <g>
+    <rect x="40" y="388" width="394" height="212" rx="12" fill="#FFFFFF" stroke="#DCE4E1" stroke-width="1.5"/>
+    <path d="M 52 388 H 422 Q 434 388 434 400 V 402 H 40 V 400 Q 40 388 52 388 Z" fill="#14B8A6"/>
+    <rect x="60" y="416" width="34" height="28" rx="7" fill="#14B8A6"/>
+    <text x="77" y="435" text-anchor="middle" class="badge-num">04</text>
+    <text x="104" y="435" class="card-title">Val-only threshold tuning</text>
+    <rect x="60" y="456" width="354" height="32" rx="7" fill="#ECFDF5" stroke="#14B8A6" stroke-opacity="0.25" stroke-width="1"/>
+    <text x="72" y="477" class="card-pill" fill="#0F766E">Macro F1: 0.54 to 0.64 (+0.10)</text>
+    <circle cx="64" cy="512" r="3" fill="#14B8A6"/><text x="76" y="516" class="card-line">Grid search on 1,610 Val images only</text><circle cx="64" cy="537" r="3" fill="#14B8A6"/><text x="76" y="541" class="card-line">Micro Recall lifts from 0.54 to 0.82</text><circle cx="64" cy="562" r="3" fill="#14B8A6"/><text x="76" y="566" class="card-line">Clean-car test accuracy: 96.75%</text>
+  </g>
+  
+  <g>
+    <line x1="439" y1="494" x2="489" y2="494" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="488,488 498,494 488,500" fill="#0F766E"/>
+    
+  </g>
+  
+  <g>
+    <rect x="503" y="388" width="394" height="212" rx="12" fill="#FFFFFF" stroke="#DCE4E1" stroke-width="1.5"/>
+    <path d="M 515 388 H 885 Q 897 388 897 400 V 402 H 503 V 400 Q 503 388 515 388 Z" fill="#EA580C"/>
+    <rect x="523" y="416" width="34" height="28" rx="7" fill="#EA580C"/>
+    <text x="540" y="435" text-anchor="middle" class="badge-num">05</text>
+    <text x="567" y="435" class="card-title">Inference and Grad-CAM</text>
+    <rect x="523" y="456" width="354" height="32" rx="7" fill="#FFF7ED" stroke="#EA580C" stroke-opacity="0.25" stroke-width="1"/>
+    <text x="535" y="477" class="card-pill" fill="#EA580C">Deterministic runtime pipeline</text>
+    <circle cx="527" cy="512" r="3" fill="#EA580C"/><text x="539" y="516" class="card-line">Strip "augmentation" layer at load time</text><circle cx="527" cy="537" r="3" fill="#EA580C"/><text x="539" y="541" class="card-line">activation_4 Grad-CAM + bbox localization</text><circle cx="527" cy="562" r="3" fill="#EA580C"/><text x="539" y="566" class="card-line">Weighted safety severity and triage tier</text>
+  </g>
+  
+  <g>
+    <line x1="902" y1="494" x2="952" y2="494" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="951,488 961,494 951,500" fill="#0F766E"/>
+    <text x="931" y="482" text-anchor="middle" class="arrow-lbl">Damaged</text><text x="931" y="514" text-anchor="middle" class="arrow-lbl-sub">or Clean</text>
+  </g>
+  
+  <g>
+    <rect x="966" y="388" width="394" height="212" rx="12" fill="#FFFFFF" stroke="#DCE4E1" stroke-width="1.5"/>
+    <path d="M 978 388 H 1348 Q 1360 388 1360 400 V 402 H 966 V 400 Q 966 388 978 388 Z" fill="#064E3B"/>
+    <rect x="986" y="416" width="34" height="28" rx="7" fill="#064E3B"/>
+    <text x="1003" y="435" text-anchor="middle" class="badge-num">06</text>
+    <text x="1030" y="435" class="card-title">Repair dispatch &amp; analytics</text>
+    <rect x="986" y="456" width="354" height="32" rx="7" fill="#CCFBF1" stroke="#064E3B" stroke-opacity="0.25" stroke-width="1"/>
+    <text x="998" y="477" class="card-pill" fill="#064E3B">SQLite, Streamlit Cloud &amp; Power BI</text>
+    <circle cx="990" cy="512" r="3" fill="#064E3B"/><text x="1002" y="516" class="card-line">Auto work orders for damaged cars</text><circle cx="990" cy="537" r="3" fill="#064E3B"/><text x="1002" y="541" class="card-line">Streamlit Cloud + FastAPI / Next.js UI</text><circle cx="990" cy="562" r="3" fill="#064E3B"/><text x="1002" y="566" class="card-line">Power BI live sync (4-table star schema)</text>
+  </g>
+
+  <!-- Bottom Calibration & Triage Strip -->
+  <rect x="40" y="622" width="1320" height="76" rx="10" fill="#F4F7F6" stroke="#DCE4E1" stroke-width="1.2"/>
+  <text x="58" y="653" class="footer-lbl">Calibrated class thresholds:</text>
+  <rect x="238" y="636" width="104" height="26" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1.2"/><text x="290.0" y="653" text-anchor="middle" class="chip-txt" fill="#18181B">dent: 0.25</text><rect x="352" y="636" width="125" height="26" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1.2"/><text x="414.5" y="653" text-anchor="middle" class="chip-txt" fill="#18181B">scratch: 0.19</text><rect x="487" y="636" width="111" height="26" rx="6" fill="#FFFFFF" stroke="#EA580C" stroke-opacity="0.45" stroke-width="1.2"/><text x="542.5" y="653" text-anchor="middle" class="chip-txt" fill="#18181B">crack: 0.21</text><rect x="608" y="636" width="167" height="26" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1.2"/><text x="691.5" y="653" text-anchor="middle" class="chip-txt" fill="#18181B">glass_shatter: 0.73</text><rect x="785" y="636" width="153" height="26" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1.2"/><text x="861.5" y="653" text-anchor="middle" class="chip-txt" fill="#18181B">lamp_broken: 0.33</text><rect x="948" y="636" width="139" height="26" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1.2"/><text x="1017.5" y="653" text-anchor="middle" class="chip-txt" fill="#18181B">tire_flat: 0.41</text>
+  <text x="58" y="681" class="footer-sub">Safety triage tiers:  Critical (&gt;= 60, tire_flat/glass_shatter, or 3+ classes)  |  High (&gt;= 35, lamp_broken, or 2 classes)  |  Medium (&gt;= 18)  |  Low (&lt; 18)  |  No Damage (0)</text>
+</svg>
