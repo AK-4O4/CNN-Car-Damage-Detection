@@ -914,7 +914,12 @@ def build_slide_1(db: DeckBuilder) -> None:
         anim=("fade", "center", 240, "withEffect"),
     )
 
-    for m_idx in range(3):
+    team_members = [
+        ("Muhammad Abdullah", "235133"),
+        ("Sarmad Irfan", "235124"),
+        ("Zohaib Hassan", "235163"),
+    ]
+    for m_idx, (m_name, m_reg) in enumerate(team_members):
         mx = 0.65 + m_idx * 2.50
         db.add_box(
             slide,
@@ -932,16 +937,16 @@ def build_slide_1(db: DeckBuilder) -> None:
             pad=(0.08, 0.10, 0.08, 0.10),
             paragraphs=[
                 {
-                    "text": f"[Member {m_idx + 1} Name (Reg No)]",
-                    "size": 11.0,
+                    "text": m_name,
+                    "size": 11.5,
                     "bold": True,
                     "color": C_CHARCOAL,
                     "align": "center",
                     "space_after": 3,
                 },
                 {
-                    "text": "BSCS-F23 (VII)",
-                    "size": 9.5,
+                    "text": f"Reg No: {m_reg} | BSCS-F23 (VII)",
+                    "size": 9.2,
                     "color": C_TEXT_MUTED,
                     "align": "center",
                     "space_after": 0,

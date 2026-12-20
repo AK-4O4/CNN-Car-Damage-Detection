@@ -6,6 +6,7 @@ A computer vision and fleet maintenance platform built for the Data Science Lab 
 - **CCA project report:** [`docs/CCA_Project_Report.pdf`](docs/CCA_Project_Report.pdf) (21 pages; source HTML in [`docs/report_source.html`](docs/report_source.html))
 - **Presentation deck:** [`docs/Fleet_Damage_Detection_Presentation.pptx`](docs/Fleet_Damage_Detection_Presentation.pptx) (9 animated slides; HTML preview in [`docs/slides_preview.html`](docs/slides_preview.html))
 - **Live deployment:** `[Streamlit Live URL (add after deploy)]`
+- **Project team (BSCS-F23 VII):** Muhammad Abdullah (`235133`), Sarmad Irfan (`235124`), Zohaib Hassan (`235163`)
 
 The system detects six exterior damage classes (`dent`, `scratch`, `crack`, `glass_shatter`, `lamp_broken`, `tire_flat`) from vehicle photos, generates Grad-CAM heatmaps and bounding boxes, calculates weighted safety severity scores (`0 to 100`), creates Critical and High repair dispatch tickets automatically, exports CSV and four-sheet Excel workbooks, and feeds live tables into Microsoft Power BI.
 

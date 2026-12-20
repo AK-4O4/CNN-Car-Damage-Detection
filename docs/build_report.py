@@ -718,17 +718,17 @@ def _build_html() -> str:
       <tbody>
         <tr>
           <td>Member 1</td>
-          <td>[Member 1 Name (Reg No)]</td>
+          <td>Muhammad Abdullah (235133)</td>
           <td>Dataset curation, EDA, and CustomCarDamageCNN training</td>
         </tr>
         <tr>
           <td>Member 2</td>
-          <td>[Member 2 Name (Reg No)]</td>
+          <td>Sarmad Irfan (235124)</td>
           <td>Deterministic inference, Grad-CAM, SQLite, and Power BI schema</td>
         </tr>
         <tr>
           <td>Member 3</td>
-          <td>[Member 3 Name (Reg No)]</td>
+          <td>Zohaib Hassan (235163)</td>
           <td>Streamlit and Next.js interfaces, verification, and report assembly</td>
         </tr>
       </tbody>
@@ -1786,17 +1786,17 @@ def _build_html() -> str:
   </thead>
   <tbody>
     <tr>
-      <td>[Member 1 Name (Reg No)]</td>
+      <td>Muhammad Abdullah (235133)</td>
       <td>Dataset fusion (CarDD + Kaggle + Stanford Cars), EDA, CNN design, Colab training, and validation threshold sweep.</td>
       <td><code>colab/cardd_cnn_training.ipynb</code>, <code>backend/model/best_cardd_cnn.keras</code></td>
     </tr>
     <tr>
-      <td>[Member 2 Name (Reg No)]</td>
+      <td>Sarmad Irfan (235124)</td>
       <td>Deterministic CPU inference engine, Grad-CAM localization, severity scoring, SQLite schema, FastAPI API, and Power BI model.</td>
       <td><code>backend/app/*.py</code>, <code>project.pbix</code>, <code>powerbi/*</code></td>
     </tr>
     <tr>
-      <td>[Member 3 Name (Reg No)]</td>
+      <td>Zohaib Hassan (235163)</td>
       <td>Streamlit Cloud app, Next.js 16 dashboard, end-to-end verification tests, workflow charts, slides, and CCA project report.</td>
       <td><code>streamlit_app.py</code>, <code>frontend/*</code>, <code>docs/*</code>, <code>README.md</code></td>
     </tr>
