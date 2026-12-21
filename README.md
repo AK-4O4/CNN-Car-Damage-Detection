@@ -3,8 +3,6 @@
 A computer vision and fleet maintenance platform built for the Data Science Lab Complex Computing Activity (CCA) at Air University, Kamra Campus (Department of Computer Science, BSCS-F23 (VII), Fall 2026).
 
 - **GitHub repository:** [https://github.com/AK-4O4/CNN-Car-Damage-Detection](https://github.com/AK-4O4/CNN-Car-Damage-Detection)
-- **CCA project report:** [`docs/CCA_Project_Report.pdf`](docs/CCA_Project_Report.pdf) (21 pages; source HTML in [`docs/report_source.html`](docs/report_source.html))
-- **Presentation deck:** [`docs/Fleet_Damage_Detection_Presentation.pptx`](docs/Fleet_Damage_Detection_Presentation.pptx) (9 animated slides; HTML preview in [`docs/slides_preview.html`](docs/slides_preview.html))
 - **Live deployment:** [https://cnn-car-damage-detection.streamlit.app/](https://cnn-car-damage-detection.streamlit.app/)
 - **Project team (BSCS-F23 VII):** Muhammad Abdullah (`235133`), Sarmad Irfan (`235124`), Zohaib Hassan (`235163`)
 
@@ -91,6 +89,7 @@ Following Section 02 of [`Complex Computing Activity - Data Science Lab - Fall_2
 
 ```text
 project/
+├── .env.example                                 # Supabase PostgreSQL DSN template (no secrets)
 ├── .gitignore                                   # Excludes .venv, node_modules, .next, DB, uploads, raw zips
 ├── .streamlit/
 │   └── config.toml                              # Streamlit Smooth Matte theme & 100MB upload cap
@@ -103,14 +102,12 @@ project/
 ├── colab/
 │   └── cardd_cnn_training.ipynb                 # Complete Colab T4 training, threshold tuning & eval notebook
 ├── docs/
-│   ├── CCA_Project_Report.pdf                   # 21-page CCA final project report
-│   ├── Fleet_Damage_Detection_Presentation.pptx # 9-slide animated PowerPoint presentation
-│   ├── report_source.html                       # Source HTML + build_report.py for PDF report
-│   ├── slides_preview.html                      # Synchronized HTML slide preview + build_slides.py
 │   └── assets/                                  # Pipeline SVG/PNG, EDA/F1 charts, training curves & UI captures
 ├── backend/
 │   ├── requirements.txt                         # FastAPI backend dependencies
 │   ├── verify_backend.py                        # Deterministic CNN, Grad-CAM, API & Power BI test suite
+│   ├── sql/
+│   │   └── supabase_schema.sql                  # Supabase PostgreSQL schema, RLS & Power BI views
 │   ├── model/
 │   │   ├── best_cardd_cnn.keras                 # Trained CustomCarDamageCNN checkpoint (792,934 params)
 │   │   └── class_thresholds.json                # Validation-tuned thresholds & image_size=256 config
@@ -133,11 +130,15 @@ project/
 │       └── types/                               # TypeScript interfaces for fleet entities
 ├── powerbi/
 │   ├── model_evaluation_metrics.csv             # Default vs. tuned test & validation metrics (10 rows)
-│   ├── power_query_scripts.pq                   # Empty-array-safe Power Query M scripts
+│   ├── power_query_scripts.pq                   # Empty-array-safe Power Query M scripts (local FastAPI)
+│   ├── supabase_power_query_scripts.pq          # Empty-array-safe Power Query M scripts (Supabase HTTPS)
 │   ├── README-POWERBI.md                        # Star schema, DAX measures & refresh instructions
-│   ├── FleetDamageAnalytics.pbip                # Power BI Project entry point
-│   ├── FleetDamageAnalytics.Report/             # PBIR-Legacy 2-page report layout (report.json)
-│   └── FleetDamageAnalytics.SemanticModel/      # TMSL star schema & 9 DAX measures (model.bim)
+│   ├── FleetDamageAnalytics.pbip                # Power BI Project entry point (local FastAPI)
+│   ├── FleetDamageAnalytics.Report/             # PBIR-Legacy 2-page report layout (local FastAPI)
+│   ├── FleetDamageAnalytics.SemanticModel/      # TMSL star schema & 9 DAX measures (local FastAPI)
+│   ├── FleetDamageAnalytics_Supabase.pbip       # Power BI Project entry point (Supabase PostgREST)
+│   ├── FleetDamageAnalytics_Supabase.Report/    # PBIR 2-page report layout (Supabase PostgREST)
+│   └── FleetDamageAnalytics_Supabase.SemanticModel/ # TMDL star schema & 9 DAX measures (Supabase PostgREST)
 └── test_car_images/                             # 8 sample vehicle images covering all 6 classes + 2 clean cars
     ├── VEH-101_glass_shatter.jpg
     ├── VEH-102_tire_flat.jpg
@@ -200,7 +201,7 @@ Set-Location backend
 
 ## 8. Deploy live on Streamlit Community Cloud
 
-1. Push the repository to GitHub (`https://github.com/AK-4O4/CNN-Car-Damage-Detection`). The root [`.gitignore`](.gitignore) excludes `.venv/`, `frontend/node_modules/`, `frontend/.next/`, local `fleet_damage.db`, runtime uploads and heatmaps, and raw zip archives while keeping [`streamlit_app.py`](streamlit_app.py), [`requirements.txt`](requirements.txt), [`.streamlit/config.toml`](.streamlit/config.toml), [`backend/model/best_cardd_cnn.keras`](backend/model/best_cardd_cnn.keras), [`backend/model/class_thresholds.json`](backend/model/class_thresholds.json), [`test_car_images/`](test_car_images), [`docs/`](docs), and [`powerbi/model_evaluation_metrics.csv`](powerbi/model_evaluation_metrics.csv).
+1. Push the repository to GitHub (`https://github.com/AK-4O4/CNN-Car-Damage-Detection`). The root [`.gitignore`](.gitignore) excludes `.venv/`, `frontend/node_modules/`, `frontend/.next/`, local `fleet_damage.db`, runtime uploads and heatmaps, and raw zip archives while keeping [`streamlit_app.py`](streamlit_app.py), [`requirements.txt`](requirements.txt), [`.streamlit/config.toml`](.streamlit/config.toml), [`backend/model/best_cardd_cnn.keras`](backend/model/best_cardd_cnn.keras), [`backend/model/class_thresholds.json`](backend/model/class_thresholds.json), [`test_car_images/`](test_car_images), [`docs/assets/`](docs/assets), and [`powerbi/model_evaluation_metrics.csv`](powerbi/model_evaluation_metrics.csv).
 2. Open [https://share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
 3. Click Create app -> Deploy a public app from GitHub, then select `AK-4O4/CNN-Car-Damage-Detection` and branch `main`.
 4. Under Advanced settings, set the Python version to `3.11` or `3.12` so Linux wheels resolve cleanly for `tensorflow-cpu>=2.18.0` and `keras>=3.13.0`.

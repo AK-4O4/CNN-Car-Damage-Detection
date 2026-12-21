@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "FleetDamageAnalytics_Supabase"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "562e9209-56bd-4dd5-ba7a-b74975cfe559"
+  }
+}

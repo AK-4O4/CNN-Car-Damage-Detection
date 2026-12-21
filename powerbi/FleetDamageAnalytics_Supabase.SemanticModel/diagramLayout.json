@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 50,
+            "y": 510.41813740873192
+          },
+          "nodeIndex": "Batches",
+          "nodeLineageTag": "05aa244e-b30b-54af-89d6-8fd9dca080fd",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 571.91764743972931,
+            "y": -50
+          },
+          "nodeIndex": "DamageDetections",
+          "nodeLineageTag": "698d3890-4062-5fde-8234-875e1c7e0d96",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 338.67136163173944,
+            "y": 302.716589948276
+          },
+          "nodeIndex": "Inspections",
+          "nodeLineageTag": "e930ddb7-05cb-57e4-8d08-4c09911de7ed",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 443.68552893663946,
+            "y": 659.94768555281667
+          },
+          "nodeIndex": "RepairDispatches",
+          "nodeLineageTag": "0ee5e7c9-5c91-5cea-bb30-ac255bd8fc6f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

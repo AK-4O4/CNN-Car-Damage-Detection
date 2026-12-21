@@ -1,0 +1,12 @@
+relationship 3b9010b7-58ad-5c44-ad97-81415c08a0d4
+	fromColumn: Inspections.batch_id
+	toColumn: Batches.batch_id
+
+relationship 9a9945ac-2f10-51f1-9c63-58128fa1a0df
+	fromColumn: DamageDetections.inspection_id
+	toColumn: Inspections.inspection_id
+
+relationship 291e49ee-41d6-5c78-913c-02d791a73ded
+	fromColumn: RepairDispatches.inspection_id
+	toColumn: Inspections.inspection_id
+

@@ -32,3 +32,14 @@ test_car_batch.zip
 .DS_Store
 Thumbs.db
 ~$*.pptx
+
+# Local-only report and presentation deliverables (kept on disk, excluded from repo)
+docs/CCA_Project_Report.pdf
+docs/Fleet_Damage_Detection_Presentation.pptx
+docs/report_source.html
+docs/slides_preview.html
+docs/build_report.py
+docs/build_slides.py
+
+# Power BI Desktop local cache & machine-bound settings
+**/.pbi/

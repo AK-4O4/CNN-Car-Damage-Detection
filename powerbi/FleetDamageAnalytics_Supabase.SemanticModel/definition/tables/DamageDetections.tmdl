@@ -1,0 +1,164 @@
+table DamageDetections
+	lineageTag: 698d3890-4062-5fde-8234-875e1c7e0d96
+
+	column detection_id
+		dataType: int64
+		isKey
+		lineageTag: 330ec22b-b97e-5544-9d28-09db6c47a3cc
+		summarizeBy: none
+		sourceColumn: detection_id
+
+		annotation SummarizationSetBy = User
+
+	column inspection_id
+		dataType: int64
+		lineageTag: 69faf7c2-3c2d-5330-a65f-1b996f826bca
+		summarizeBy: none
+		sourceColumn: inspection_id
+
+		annotation SummarizationSetBy = User
+
+	column batch_id
+		dataType: int64
+		lineageTag: c0081bd4-071b-569c-908e-1fca4864aec9
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = User
+
+	column vehicle_plate
+		dataType: string
+		lineageTag: 3e629e67-e127-5428-a0f1-7af788ff5088
+		summarizeBy: none
+		sourceColumn: vehicle_plate
+
+		annotation SummarizationSetBy = User
+
+	column damage_class
+		dataType: string
+		lineageTag: f19eff96-951f-5481-b89b-e8add756d0ca
+		summarizeBy: none
+		sourceColumn: damage_class
+
+		annotation SummarizationSetBy = User
+
+	column probability
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5f9c19db-3615-5fdc-ba15-8d7763e1ba77
+		summarizeBy: average
+		sourceColumn: probability
+
+		annotation SummarizationSetBy = Automatic
+
+	column threshold
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8ae842fd-1033-5320-937b-c5ccb1abb62c
+		summarizeBy: average
+		sourceColumn: threshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column detected
+		dataType: boolean
+		lineageTag: 07b29dc7-beb8-5dbb-8105-d4ebdbf7e10b
+		summarizeBy: none
+		sourceColumn: detected
+
+		annotation SummarizationSetBy = User
+
+	column bbox_x
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 9c9c9704-708e-5692-9b86-801d821fbddc
+		summarizeBy: none
+		sourceColumn: bbox_x
+
+		annotation SummarizationSetBy = User
+
+	column bbox_y
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 548fa52e-3cbe-5444-9316-f0418dadbbc5
+		summarizeBy: none
+		sourceColumn: bbox_y
+
+		annotation SummarizationSetBy = User
+
+	column bbox_w
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 6daf2e18-9749-5447-bdd0-67b06795d151
+		summarizeBy: none
+		sourceColumn: bbox_w
+
+		annotation SummarizationSetBy = User
+
+	column bbox_h
+		dataType: double
+		formatString: 0.0000
+		lineageTag: a92a45ba-995f-536f-ae0c-42af426d0657
+		summarizeBy: none
+		sourceColumn: bbox_h
+
+		annotation SummarizationSetBy = User
+
+	column area_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: d904d670-ddcd-5ac0-bce3-653dd449c6e1
+		summarizeBy: average
+		sourceColumn: area_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DamageDetections-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents("https://mcqqmvjzadmrtwyibisj.supabase.co/rest/v1/pbi_detections", [Query = [select = "*"], Headers = [apikey = "sb_publishable_8sezHTwWsgS7o_adMSXtsg_akUJdbH9", Accept = "application/json"]])),
+				    Columns = {
+				        "detection_id",
+				        "inspection_id",
+				        "batch_id",
+				        "vehicle_plate",
+				        "damage_class",
+				        "probability",
+				        "threshold",
+				        "detected",
+				        "bbox_x",
+				        "bbox_y",
+				        "bbox_w",
+				        "bbox_h",
+				        "area_pct"
+				    },
+				    RawTable = if not (Source is list) or List.IsEmpty(Source) then
+				        #table(Columns, {})
+				    else
+				        Table.FromRecords(
+				            Source,
+				            Columns,
+				            MissingField.UseNull
+				        ),
+				    Result = Table.TransformColumnTypes(
+				        RawTable,
+				        {
+				            {"detection_id", Int64.Type},
+				            {"inspection_id", Int64.Type},
+				            {"batch_id", Int64.Type},
+				            {"vehicle_plate", type text},
+				            {"damage_class", type text},
+				            {"probability", type number},
+				            {"threshold", type number},
+				            {"detected", type logical},
+				            {"bbox_x", type number},
+				            {"bbox_y", type number},
+				            {"bbox_w", type number},
+				            {"bbox_h", type number},
+				            {"area_pct", type number}
+				        }
+				    )
+				in
+				    Result
+

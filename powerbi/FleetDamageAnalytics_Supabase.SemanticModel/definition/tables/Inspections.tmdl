@@ -1,0 +1,236 @@
+table Inspections
+	lineageTag: e930ddb7-05cb-57e4-8d08-4c09911de7ed
+
+	measure 'Total Vehicles' = COUNTROWS(Inspections)
+		formatString: #,0
+		lineageTag: c9bd1cfe-c461-5e92-a3f4-154c03e6155f
+
+	measure 'Damaged Vehicles' = CALCULATE(COUNTROWS(Inspections), Inspections[is_damaged] = TRUE())
+		formatString: #,0
+		lineageTag: ac55e2a6-e3f2-5a9b-b2ab-beb416b55aa0
+
+	measure 'Damage Rate %' = DIVIDE([Damaged Vehicles], [Total Vehicles], 0)
+		formatString: 0.0%
+		lineageTag: e471dfb4-351b-5c4d-aa93-41e7801fa459
+
+	measure 'Critical Vehicles' = CALCULATE(COUNTROWS(Inspections), Inspections[priority_tier] = "Critical")
+		formatString: #,0
+		lineageTag: e9b7f3f5-ea19-5b31-8ec9-3a162c07adc2
+
+	measure 'High Priority Vehicles' = CALCULATE(COUNTROWS(Inspections), Inspections[priority_tier] = "High")
+		formatString: #,0
+		lineageTag: 83461d06-d355-5bb4-a49b-79906ccad6ed
+
+	measure 'Flagged for Maintenance' = CALCULATE(COUNTROWS(Inspections), Inspections[is_flagged] = TRUE())
+		formatString: #,0
+		lineageTag: 9d3ef75c-80d3-5d81-af37-2b438e992e7f
+
+	measure 'Avg Severity Score' = AVERAGE(Inspections[severity_score])
+		formatString: 0.0
+		lineageTag: 72caedee-dd38-57ff-85d6-056a9fb56f98
+
+	measure 'Open Dispatches' = CALCULATE(COUNTROWS(RepairDispatches), RepairDispatches[dispatch_status] <> "Resolved")
+		formatString: #,0
+		lineageTag: 0a509d64-c157-5cd1-b026-f27b7943cf91
+
+	measure 'Confirmed Damage Count' = CALCULATE(COUNTROWS(DamageDetections), DamageDetections[detected] = TRUE())
+		formatString: #,0
+		lineageTag: 6b2c602b-d49f-58c9-9636-0e20ab0b2fa8
+
+	column inspection_id
+		dataType: int64
+		isKey
+		lineageTag: 9dcedd4e-f1c5-5e85-8707-8cc459f9693c
+		summarizeBy: none
+		sourceColumn: inspection_id
+
+		annotation SummarizationSetBy = User
+
+	column batch_id
+		dataType: int64
+		lineageTag: 933e6bfe-8840-5677-863e-e960e2f2468a
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = User
+
+	column batch_name
+		dataType: string
+		lineageTag: 8f48342c-b59a-56e7-be3d-5829a93df69b
+		summarizeBy: none
+		sourceColumn: batch_name
+
+		annotation SummarizationSetBy = User
+
+	column depot
+		dataType: string
+		lineageTag: 2ef13471-29c2-5d60-9b1b-944bda499568
+		summarizeBy: none
+		sourceColumn: depot
+
+		annotation SummarizationSetBy = User
+
+	column vehicle_plate
+		dataType: string
+		lineageTag: b2057cae-a14b-5a22-a240-0fe6ff47b833
+		summarizeBy: none
+		sourceColumn: vehicle_plate
+
+		annotation SummarizationSetBy = User
+
+	column fleet_group
+		dataType: string
+		lineageTag: 1b8c6604-9bf0-5d4c-bb7c-b3b495b1bd6d
+		summarizeBy: none
+		sourceColumn: fleet_group
+
+		annotation SummarizationSetBy = User
+
+	column mileage_km
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5c5a441f-747c-5277-b7bf-d4d3ff1a8278
+		summarizeBy: sum
+		sourceColumn: mileage_km
+
+		annotation SummarizationSetBy = Automatic
+
+	column filename
+		dataType: string
+		lineageTag: f668334a-aaa9-5494-b85b-02753de9da21
+		summarizeBy: none
+		sourceColumn: filename
+
+		annotation SummarizationSetBy = User
+
+	column is_damaged
+		dataType: boolean
+		lineageTag: de12048d-1868-59e0-bdcc-36d111a5685e
+		summarizeBy: none
+		sourceColumn: is_damaged
+
+		annotation SummarizationSetBy = User
+
+	column damage_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: e7be5b3b-2b3c-5e98-b698-76accb8d3fa5
+		summarizeBy: sum
+		sourceColumn: damage_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_score
+		dataType: double
+		formatString: 0.0
+		lineageTag: d467326a-7de8-52a5-9695-17292f7e692c
+		summarizeBy: average
+		sourceColumn: severity_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority_tier
+		dataType: string
+		lineageTag: ba21dd88-7e9b-59d1-af7f-7c212d6a230e
+		summarizeBy: none
+		sourceColumn: priority_tier
+
+		annotation SummarizationSetBy = User
+
+	column primary_damage
+		dataType: string
+		lineageTag: 28a450d2-6d54-5f63-ad01-6be4f56b1237
+		summarizeBy: none
+		sourceColumn: primary_damage
+
+		annotation SummarizationSetBy = User
+
+	column detected_damages_csv
+		dataType: string
+		lineageTag: 094a7795-ab95-5090-95b7-28d3d1ac7a9c
+		summarizeBy: none
+		sourceColumn: detected_damages_csv
+
+		annotation SummarizationSetBy = User
+
+	column is_flagged
+		dataType: boolean
+		lineageTag: 43b2138c-ae55-54df-a931-07856be56473
+		summarizeBy: none
+		sourceColumn: is_flagged
+
+		annotation SummarizationSetBy = User
+
+	column repair_status
+		dataType: string
+		lineageTag: 1cad6028-3078-5992-b85e-a5d1851918bf
+		summarizeBy: none
+		sourceColumn: repair_status
+
+		annotation SummarizationSetBy = User
+
+	column inspected_at
+		dataType: string
+		lineageTag: 76504977-4c4e-5c38-b53e-f7b80eec07cd
+		summarizeBy: none
+		sourceColumn: inspected_at
+
+		annotation SummarizationSetBy = User
+
+	partition Inspections-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents("https://mcqqmvjzadmrtwyibisj.supabase.co/rest/v1/pbi_inspections", [Query = [select = "*"], Headers = [apikey = "sb_publishable_8sezHTwWsgS7o_adMSXtsg_akUJdbH9", Accept = "application/json"]])),
+				    Columns = {
+				        "inspection_id",
+				        "batch_id",
+				        "batch_name",
+				        "depot",
+				        "vehicle_plate",
+				        "fleet_group",
+				        "mileage_km",
+				        "filename",
+				        "is_damaged",
+				        "damage_count",
+				        "severity_score",
+				        "priority_tier",
+				        "primary_damage",
+				        "detected_damages_csv",
+				        "is_flagged",
+				        "repair_status",
+				        "inspected_at"
+				    },
+				    RawTable = if not (Source is list) or List.IsEmpty(Source) then
+				        #table(Columns, {})
+				    else
+				        Table.FromRecords(
+				            Source,
+				            Columns,
+				            MissingField.UseNull
+				        ),
+				    Result = Table.TransformColumnTypes(
+				        RawTable,
+				        {
+				            {"inspection_id", Int64.Type},
+				            {"batch_id", Int64.Type},
+				            {"batch_name", type text},
+				            {"depot", type text},
+				            {"vehicle_plate", type text},
+				            {"fleet_group", type text},
+				            {"mileage_km", Int64.Type},
+				            {"filename", type text},
+				            {"is_damaged", type logical},
+				            {"damage_count", Int64.Type},
+				            {"severity_score", type number},
+				            {"priority_tier", type text},
+				            {"primary_damage", type text},
+				            {"detected_damages_csv", type text},
+				            {"is_flagged", type logical},
+				            {"repair_status", type text},
+				            {"inspected_at", type text}
+				        }
+				    )
+				in
+				    Result
+

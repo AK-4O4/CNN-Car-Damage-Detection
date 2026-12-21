@@ -1,0 +1,168 @@
+table RepairDispatches
+	lineageTag: 0ee5e7c9-5c91-5cea-bb30-ac255bd8fc6f
+
+	column dispatch_id
+		dataType: int64
+		isKey
+		lineageTag: 5329d7ad-6ba2-55a8-98f7-cacaa23cc641
+		summarizeBy: none
+		sourceColumn: dispatch_id
+
+		annotation SummarizationSetBy = User
+
+	column inspection_id
+		dataType: int64
+		lineageTag: b1057a25-1a66-5ac8-b921-728450fb589f
+		summarizeBy: none
+		sourceColumn: inspection_id
+
+		annotation SummarizationSetBy = User
+
+	column batch_id
+		dataType: int64
+		lineageTag: 6899afa0-f9a9-5ea7-8305-0ba9b128f9cf
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = User
+
+	column vehicle_plate
+		dataType: string
+		lineageTag: 6597e63c-d4f9-5567-8762-abc7eb8dde7e
+		summarizeBy: none
+		sourceColumn: vehicle_plate
+
+		annotation SummarizationSetBy = User
+
+	column fleet_group
+		dataType: string
+		lineageTag: 6570b6bd-ea73-5089-9924-4086e73ffbc7
+		summarizeBy: none
+		sourceColumn: fleet_group
+
+		annotation SummarizationSetBy = User
+
+	column depot
+		dataType: string
+		lineageTag: 34395536-2fea-5daf-b068-6ce234e28e5d
+		summarizeBy: none
+		sourceColumn: depot
+
+		annotation SummarizationSetBy = User
+
+	column priority_tier
+		dataType: string
+		lineageTag: 2db20d28-dbc6-50a8-af21-69b009d7c83c
+		summarizeBy: none
+		sourceColumn: priority_tier
+
+		annotation SummarizationSetBy = User
+
+	column severity_score
+		dataType: double
+		formatString: 0.0
+		lineageTag: 7f083030-42a7-5f0c-be0b-b43f997d4386
+		summarizeBy: average
+		sourceColumn: severity_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column primary_damage
+		dataType: string
+		lineageTag: f4eaf2b2-442f-5a6b-ba6c-56438ee50bde
+		summarizeBy: none
+		sourceColumn: primary_damage
+
+		annotation SummarizationSetBy = User
+
+	column assigned_to
+		dataType: string
+		lineageTag: dcdd42d8-1051-5ade-8143-4574db2a573a
+		summarizeBy: none
+		sourceColumn: assigned_to
+
+		annotation SummarizationSetBy = User
+
+	column dispatch_status
+		dataType: string
+		lineageTag: 438f0249-df92-58ec-a2a5-71004f72a9a4
+		summarizeBy: none
+		sourceColumn: dispatch_status
+
+		annotation SummarizationSetBy = User
+
+	column created_at
+		dataType: string
+		lineageTag: 5102ae36-55fa-5f11-bad9-4434fc9c11e4
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = User
+
+	column updated_at
+		dataType: string
+		lineageTag: ce92a8f0-ad5b-5830-9791-98f56b33d19d
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = User
+
+	column notes
+		dataType: string
+		lineageTag: 59f69fe2-3f6e-5a7a-9aec-b53959287d86
+		summarizeBy: none
+		sourceColumn: notes
+
+		annotation SummarizationSetBy = User
+
+	partition RepairDispatches-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents("https://mcqqmvjzadmrtwyibisj.supabase.co/rest/v1/pbi_dispatches", [Query = [select = "*"], Headers = [apikey = "sb_publishable_8sezHTwWsgS7o_adMSXtsg_akUJdbH9", Accept = "application/json"]])),
+				    Columns = {
+				        "dispatch_id",
+				        "inspection_id",
+				        "batch_id",
+				        "vehicle_plate",
+				        "fleet_group",
+				        "depot",
+				        "priority_tier",
+				        "severity_score",
+				        "primary_damage",
+				        "assigned_to",
+				        "dispatch_status",
+				        "created_at",
+				        "updated_at",
+				        "notes"
+				    },
+				    RawTable = if not (Source is list) or List.IsEmpty(Source) then
+				        #table(Columns, {})
+				    else
+				        Table.FromRecords(
+				            Source,
+				            Columns,
+				            MissingField.UseNull
+				        ),
+				    Result = Table.TransformColumnTypes(
+				        RawTable,
+				        {
+				            {"dispatch_id", Int64.Type},
+				            {"inspection_id", Int64.Type},
+				            {"batch_id", Int64.Type},
+				            {"vehicle_plate", type text},
+				            {"fleet_group", type text},
+				            {"depot", type text},
+				            {"priority_tier", type text},
+				            {"severity_score", type number},
+				            {"primary_damage", type text},
+				            {"assigned_to", type text},
+				            {"dispatch_status", type text},
+				            {"created_at", type text},
+				            {"updated_at", type text},
+				            {"notes", type text}
+				        }
+				    )
+				in
+				    Result
+
