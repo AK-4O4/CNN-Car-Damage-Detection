@@ -25,7 +25,7 @@ If you prefer a native PostgreSQL connector inside Power BI Desktop instead of t
 
 1. In Power BI Desktop, select **Home -> Get Data -> Database -> PostgreSQL database**.
 2. Enter the Supabase Session Pooler connection details:
-   - **Server:** `aws-0-eu-west-1.pooler.supabase.com:5432`
+   - **Server:** `aws-1-eu-west-1.pooler.supabase.com:5432`
    - **Database:** `postgres`
    - **Data Connectivity mode:** `Import`
 3. Under **Database** credentials, enter:

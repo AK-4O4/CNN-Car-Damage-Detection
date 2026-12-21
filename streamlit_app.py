@@ -40,7 +40,21 @@ st.set_page_config(
 )
 
 database.ensure_storage_dirs()
-database.init_db()
+try:
+    database.init_db()
+except Exception as exc:
+    _db_info = (
+        database.get_db_backend_info()
+        if hasattr(database, "get_db_backend_info")
+        else {"label": "Database", "target": "configured target"}
+    )
+    st.error(
+        f"Database startup connection failed ({type(exc).__name__}) while connecting to "
+        f"`{_db_info['target']}`. Check your `DATABASE_URL` in Streamlit Secrets: "
+        "ensure the active Supabase Pooler host (`aws-1-eu-west-1.pooler.supabase.com`) "
+        "is used and special characters inside the database password are URL-encoded."
+    )
+    st.stop()
 
 
 @st.cache_resource(show_spinner="Loading CarDD multi-label CNN & Grad-CAM engine...")
