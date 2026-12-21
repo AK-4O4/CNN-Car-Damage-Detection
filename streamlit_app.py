@@ -533,6 +533,27 @@ def resolve_storage_path(url_path: str) -> Path | None:
     return candidate if candidate.exists() and candidate.is_file() else None
 
 
+def get_db_backend_info_safe() -> dict[str, str]:
+    """Return active storage backend metadata safely without exposing credentials."""
+    getter = getattr(database, "get_db_backend_info", None)
+    if callable(getter):
+        try:
+            info = getter()
+            if isinstance(info, dict):
+                return {
+                    "backend": str(info.get("backend", "sqlite")),
+                    "label": str(info.get("label", "Local SQLite")),
+                    "target": str(info.get("target", "")),
+                }
+        except Exception:
+            pass
+    return {
+        "backend": "sqlite",
+        "label": "Local SQLite",
+        "target": str(getattr(database, "DB_PATH", "")),
+    }
+
+
 def _sanitize_stem(name: str) -> str:
     stem = Path(name).stem or "vehicle"
     cleaned = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_")
@@ -670,8 +691,9 @@ def run_batch_pipeline(
             }
         )
 
+    db_info = get_db_backend_info_safe()
     if status_slot is not None:
-        status_slot.caption("Saving inspections, detections, and auto-flagged repair dispatches to SQLite...")
+        status_slot.caption(f"Saving inspections, detections, and auto-flagged repair dispatches to {db_info['label']}...")
     if progress_bar is not None:
         progress_bar.progress(95)
 
@@ -1043,7 +1065,7 @@ def build_work_order_html(dispatch: dict[str, Any], detail: dict[str, Any] | Non
         {orig_block}
       </figure>
       <figure>
-        <figcaption>Grad-CAM Attention Localization (CNN layer activation_7)</figcaption>
+        <figcaption>Grad-CAM Attention Localization (CNN layer activation_4)</figcaption>
         {grad_block}
       </figure>
     </div>
@@ -1116,10 +1138,11 @@ def build_model_eval_csv_bytes() -> bytes:
 
 def render_overview_view(engine: model_engine.DamageModelEngine) -> None:
     """Render 6 KPI cards, 2 Altair charts, and Recent Batches table with delete control."""
+    db_info = get_db_backend_info_safe()
     render_page_header(
         "Fleet Intelligence Overview",
         "Fleet Damage Analytics & Operational Triage",
-        "Deterministic CarDD multi-label CNN inspection metrics, Grad-CAM severity prioritization, and live SQLite telemetry.",
+        f"Deterministic CarDD multi-label CNN inspection metrics, Grad-CAM severity prioritization, and live {db_info['label']} telemetry.",
     )
 
     summary = database.powerbi_summary(engine.classes)
@@ -1417,14 +1440,15 @@ def render_batch_upload_view(engine: model_engine.DamageModelEngine) -> None:
                 key="batch_file_uploader",
             )
 
+    db_info = get_db_backend_info_safe()
     with col_sample:
         st.markdown(
-            """
+            f"""
             <div class="matte-card">
                 <p class="section-title">Quick Verification</p>
                 <p class="section-caption">
                     Run our 8-vehicle sample fleet batch from <code>test_car_images/</code> (or synthetic fallback)
-                    through the live CNN + Grad-CAM + SQLite pipeline.
+                    through the live CNN + Grad-CAM + {esc(db_info['label'])} pipeline.
                 </p>
             </div>
             """,
@@ -1640,7 +1664,7 @@ def render_inspections_view(engine: model_engine.DamageModelEngine) -> None:
     render_page_header(
         "Visual Forensics & Reporting",
         "Inspections & Grad-CAM Localization",
-        "Filter vehicle records, inspect CNN layer activation_7 Grad-CAM bounding boxes, edit vehicle metadata, and export CSV / 4-sheet Excel workbooks.",
+        "Filter vehicle records, inspect CNN layer activation_4 Grad-CAM bounding boxes, edit vehicle metadata, and export CSV / 4-sheet Excel workbooks.",
     )
 
     batches = database.list_batches()
@@ -1810,7 +1834,11 @@ def render_inspections_view(engine: model_engine.DamageModelEngine) -> None:
             if orig_path:
                 st.image(str(orig_path), caption=detail["filename"], width="stretch")
             else:
-                st.warning(f"Original image not found at `{detail['original_url']}`.")
+                st.info(
+                    f"Original photo `{detail['filename']}` is not on local container disk. "
+                    "In Postgres Telemetry-Only mode, images live on ephemeral container disk while all "
+                    "CNN probabilities, Grad-CAM bounding boxes, severity scores, and Power BI data are preserved in Supabase."
+                )
 
     with img_col2:
         with st.container(border=True):
@@ -1819,11 +1847,15 @@ def render_inspections_view(engine: model_engine.DamageModelEngine) -> None:
             if grad_path:
                 st.image(
                     str(grad_path),
-                    caption="Grad-CAM Attention Localization (CNN layer activation_7 · bbox thr >= 0.45)",
+                    caption="Grad-CAM Attention Localization (CNN layer activation_4 · bbox thr >= 0.45)",
                     width="stretch",
                 )
             else:
-                st.warning(f"Grad-CAM overlay not found at `{detail['heatmap_url']}`.")
+                st.info(
+                    "Grad-CAM overlay image is not on local container disk. "
+                    "In Postgres Telemetry-Only mode, images live on ephemeral container disk while all "
+                    "CNN probabilities, Grad-CAM bounding boxes, severity scores, and Power BI data are preserved in Supabase."
+                )
 
     # Probability bars + BBox details & Metadata Edit / Dispatch Actions
     left_det, right_edit = st.columns([1.35, 1.0])
@@ -2030,6 +2062,11 @@ def render_dispatch_view() -> None:
                         thumb_path = resolve_storage_path(d.get("heatmap_url", ""))
                         if thumb_path:
                             st.image(str(thumb_path), caption="Grad-CAM", width="stretch")
+                        else:
+                            st.info(
+                                "Grad-CAM thumbnail lives on ephemeral container disk in Postgres Telemetry-Only mode; "
+                                "CNN probabilities, Grad-CAM bounding boxes, severity scores, and Power BI data are preserved in Supabase."
+                            )
 
                     e1, e2, e3 = st.columns([1.2, 1.0, 1.6])
                     with e1:
@@ -2138,7 +2175,8 @@ def render_evaluation_powerbi_view(engine: model_engine.DamageModelEngine) -> No
     st.markdown("<div style='height:0.9rem;'></div>", unsafe_allow_html=True)
 
     # Downloads Row
-    d1, d2, d3 = st.columns([1.35, 1.75, 2.0])
+    supabase_pq_path = ROOT_DIR / "powerbi" / "supabase_power_query_scripts.pq"
+    d1, d2, d3 = st.columns([1.3, 1.65, 1.65])
     with d1:
         st.download_button(
             "Download Model Evaluation CSV",
@@ -2157,12 +2195,22 @@ def render_evaluation_powerbi_view(engine: model_engine.DamageModelEngine) -> No
             width="stretch",
         )
     with d3:
-        st.markdown(
-            "<div style='padding-top:0.25rem;font-size:0.82rem;color:#475569;'>"
-            "Workbook sheets: <code>Executive Summary</code>, <code>Vehicle Inspections</code>, "
-            "<code>Damage Detections</code>, <code>Repair Dispatches</code>.</div>",
-            unsafe_allow_html=True,
-        )
+        if supabase_pq_path.exists():
+            st.download_button(
+                "Download Supabase Power BI Queries (.pq)",
+                data=supabase_pq_path.read_bytes(),
+                file_name="supabase_power_query_scripts.pq",
+                mime="text/plain",
+                width="stretch",
+            )
+        else:
+            st.caption("Supabase Power BI query script (`powerbi/supabase_power_query_scripts.pq`) not available.")
+    st.markdown(
+        "<div style='padding-top:0.2rem;font-size:0.82rem;color:#475569;'>"
+        "Workbook sheets: <code>Executive Summary</code>, <code>Vehicle Inspections</code>, "
+        "<code>Damage Detections</code>, <code>Repair Dispatches</code>.</div>",
+        unsafe_allow_html=True,
+    )
 
     st.markdown("<div style='height:0.6rem;'></div>", unsafe_allow_html=True)
 
@@ -2273,17 +2321,21 @@ def render_evaluation_powerbi_view(engine: model_engine.DamageModelEngine) -> No
             """
             <div class="matte-card">
                 <p class="section-title">Power BI Desktop Setup Notes</p>
-                <p class="section-caption">Two ready-to-use Power BI workflows are included in this workspace:</p>
+                <p class="section-caption">Three Power BI workflows are supported across cloud and local deployments:</p>
                 <ol style="font-size:0.86rem;color:#334155;padding-left:1.15rem;line-height:1.58;margin-bottom:0.6rem;">
-                    <li><strong>Standalone Workbook (<code>project.pbix</code>):</strong> Open <code>project.pbix</code> at the repository root in Power BI Desktop for offline report inspection or refresh against local exports.</li>
-                    <li><strong>Live Web Connector Project (<code>powerbi/FleetDamageAnalytics.pbip</code>):</strong>
+                    <li><strong>Cloud Live Sync via Supabase (<code>powerbi/FleetDamageAnalytics_Supabase.pbip</code>):</strong>
                         <ul style="margin-top:0.25rem;padding-left:1rem;">
-                            <li>Run FastAPI backend on port <code>8000</code> (via <code>start.ps1</code> or <code>uvicorn app.main:app --port 8000</code>).</li>
-                            <li>Open <code>powerbi/FleetDamageAnalytics.pbip</code> in Power BI Desktop.</li>
-                            <li>Choose <strong>Anonymous</strong> authentication for <code>http://localhost:8000</code> and click <strong>Refresh</strong>.</li>
+                            <li>Open <code>powerbi/FleetDamageAnalytics_Supabase.pbip</code> in Power BI Desktop (or import queries from <code>powerbi/supabase_power_query_scripts.pq</code>) to sync live uploads from <code>https://cnn-car-damage-detection.streamlit.app/</code>.</li>
+                            <li>Choose <strong>Anonymous</strong> authentication for <code>https://mcqqmvjzadmrtwyibisj.supabase.co</code> and click <strong>Refresh</strong>.</li>
                         </ul>
                     </li>
-                    <li><strong>Cloud Alternative:</strong> Download the 4-Table Excel Workbook above and import directly into Power BI Desktop (<code>Get Data -&gt; Excel Workbook</code>).</li>
+                    <li><strong>Local Live FastAPI &amp; Standalone Workbook (<code>powerbi/FleetDamageAnalytics.pbip</code> &amp; <code>project.pbix</code>):</strong>
+                        <ul style="margin-top:0.25rem;padding-left:1rem;">
+                            <li>Open <code>project.pbix</code> at the repository root in Power BI Desktop for offline report inspection or refresh against local exports.</li>
+                            <li>For live local feeds, run FastAPI on port <code>8000</code> (via <code>start.ps1</code> or <code>uvicorn app.main:app --port 8000</code>), open <code>powerbi/FleetDamageAnalytics.pbip</code>, choose <strong>Anonymous</strong> authentication for <code>http://localhost:8000</code>, and click <strong>Refresh</strong>.</li>
+                        </ul>
+                    </li>
+                    <li><strong>One-Click 4-Table Excel Workbook Export:</strong> Download the 4-Table Excel Workbook above and import directly into Power BI Desktop (<code>Get Data -&gt; Excel Workbook</code>).</li>
                 </ol>
                 <p style="font-size:0.78rem;color:#64748B;margin:0;">
                     Star Schema: <code>Batches[batch_id] (1:*) Inspections[batch_id]</code> ·
@@ -2299,26 +2351,26 @@ def render_evaluation_powerbi_view(engine: model_engine.DamageModelEngine) -> No
             st.markdown(
                 """
                 <p class="section-title">Live 4-Table Star Schema Preview</p>
-                <p class="section-caption">Exact schema tables mirrored by <code>database.powerbi_*()</code> and the Excel export.</p>
+                <p class="section-caption">Exact schema tables mirrored by <code>database.powerbi_*()</code>, Supabase <code>pbi_*</code> views, and the Excel export.</p>
                 """,
                 unsafe_allow_html=True,
             )
             t1, t2, t3, t4 = st.tabs(["Batches", "Inspections", "DamageDetections", "RepairDispatches"])
             with t1:
                 b_rows = database.powerbi_batches()
-                st.caption(f"{len(b_rows)} row(s) · GET /api/powerbi/batches")
+                st.caption(f"{len(b_rows)} row(s) · GET /api/powerbi/batches · Supabase pbi_batches")
                 st.dataframe(pd.DataFrame(b_rows), width="stretch", hide_index=True)
             with t2:
                 i_rows = database.powerbi_inspections()
-                st.caption(f"{len(i_rows)} row(s) · GET /api/powerbi/inspections")
+                st.caption(f"{len(i_rows)} row(s) · GET /api/powerbi/inspections · Supabase pbi_inspections")
                 st.dataframe(pd.DataFrame(i_rows), width="stretch", hide_index=True)
             with t3:
                 d_rows = database.powerbi_detections()
-                st.caption(f"{len(d_rows)} row(s) · GET /api/powerbi/detections")
+                st.caption(f"{len(d_rows)} row(s) · GET /api/powerbi/detections · Supabase pbi_detections")
                 st.dataframe(pd.DataFrame(d_rows), width="stretch", hide_index=True)
             with t4:
                 disp_rows = database.powerbi_dispatches()
-                st.caption(f"{len(disp_rows)} row(s) · GET /api/powerbi/dispatches")
+                st.caption(f"{len(disp_rows)} row(s) · GET /api/powerbi/dispatches · Supabase pbi_dispatches")
                 st.dataframe(pd.DataFrame(disp_rows), width="stretch", hide_index=True)
 
 
@@ -2367,6 +2419,11 @@ def main() -> None:
 
         counts = database.get_db_counts()
         open_count = sum(1 for d in database.list_dispatches() if d["status"] != "Resolved")
+        db_info = get_db_backend_info_safe()
+        is_supabase = db_info["backend"] == "supabase_postgres"
+        storage_accent = "#0F766E" if is_supabase else "#475569"
+        storage_bg = "#CCFBF1" if is_supabase else "#F1F5F9"
+        storage_border = "#99F6E4" if is_supabase else "#CBD5E1"
         st.markdown(
             f"""
             <div class="sidebar-stat">
@@ -2375,6 +2432,13 @@ def main() -> None:
                 <div>Input: <strong>{engine.image_size}×{engine.image_size}</strong> · <strong>{len(engine.classes)}</strong> classes</div>
                 <div>Batches: <strong>{counts['batches']}</strong> · Vehicles: <strong>{counts['inspections']}</strong></div>
                 <div>Open Dispatches: <strong style="color:#B91C1C;">{open_count}</strong></div>
+                <div style="margin-top:0.4rem;padding-top:0.38rem;border-top:1px solid #E2E8F0;display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+                    <span>Storage:</span>
+                    <span class="badge-pill" style="background:{storage_bg};border-color:{storage_border};color:{storage_accent};font-size:0.71rem;padding:0.12rem 0.5rem;white-space:normal;line-height:1.25;">
+                        <span class="badge-dot" style="background:{storage_accent};flex-shrink:0;"></span>
+                        {esc(db_info['label'])}
+                    </span>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,

@@ -219,6 +219,7 @@ def get_health() -> dict[str, Any]:
         "classes": engine.classes,
         "thresholds": engine.thresholds,
         "image_size": engine.image_size,
+        "db_backend": database.get_db_backend_info()["backend"],
         "db_counts": database.get_db_counts(),
     }
 

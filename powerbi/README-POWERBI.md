@@ -1,6 +1,47 @@
 # Fleet Damage Analytics — Power BI Integration Guide
 
-This directory contains a ready-to-open **Power BI Project (`.pbip`)** and standalone Power Query M scripts connected live to the FastAPI Power BI JSON Web Connector endpoints at `http://localhost:8000/api/powerbi/...`.
+This directory contains ready-to-open **Power BI Projects (`.pbip`)** and standalone Power Query M scripts for both **Supabase Cloud Live Sync** (HTTPS PostgREST / PostgreSQL Pooler) and the **local FastAPI/SQLite** endpoints (`http://localhost:8000/api/powerbi/...`).
+
+---
+
+## Connection Options (Cloud vs Local)
+
+Choose the workflow that matches how you run the app:
+
+### Option A (Recommended Cloud Live Sync): `FleetDamageAnalytics_Supabase.pbip`
+
+Use this option to sync live vehicle inspections, detections, and repair dispatches uploaded from Streamlit Cloud (or any local client connected to Supabase) over standard HTTPS (`:443`) with zero firewall or local backend requirements.
+
+1. Double-click `powerbi/FleetDamageAnalytics_Supabase.pbip` (or open **Power BI Desktop -> File -> Open report -> Browse** and select `FleetDamageAnalytics_Supabase.pbip`).
+2. When prompted for credentials on first load:
+   - Choose **Anonymous** authentication for `https://mcqqmvjzadmrtwyibisj.supabase.co` (apply at root level).
+   - If prompted for Privacy Levels, choose **Organizational** or **None / Ignore Privacy Levels** (`File -> Options and settings -> Options -> Privacy`).
+3. Click **Refresh** on the **Home** ribbon to pull live rows from the Supabase PostgREST read-only views (`pbi_batches`, `pbi_inspections`, `pbi_detections`, `pbi_dispatches`).
+4. For manual `.pbix` import over HTTPS, copy the 4 blocks from `powerbi/supabase_power_query_scripts.pq` (`Batches`, `Inspections`, `DamageDetections`, `RepairDispatches`).
+
+### Option B (Cloud Direct PostgreSQL Pooler `:5432`)
+
+If you prefer a native PostgreSQL connector inside Power BI Desktop instead of the HTTPS PostgREST feed:
+
+1. In Power BI Desktop, select **Home -> Get Data -> Database -> PostgreSQL database**.
+2. Enter the Supabase Session Pooler connection details:
+   - **Server:** `aws-0-eu-west-1.pooler.supabase.com:5432`
+   - **Database:** `postgres`
+   - **Data Connectivity mode:** `Import`
+3. Under **Database** credentials, enter:
+   - **User name:** `postgres.mcqqmvjzadmrtwyibisj`
+   - **Password:** `<your Supabase database password>`
+4. Select the 4 Power BI views (`pbi_batches`, `pbi_inspections`, `pbi_detections`, `pbi_dispatches`), click **Load**, and recreate the 3 single-direction relationships and 9 DAX measures documented below (or rename tables to `Batches`, `Inspections`, `DamageDetections`, `RepairDispatches`).
+
+### Option C (Local Offline / FastAPI)
+
+All local artifacts remain preserved and unchanged for offline development without Supabase:
+
+- `powerbi/FleetDamageAnalytics.pbip` (plus `FleetDamageAnalytics.Report/` and `FleetDamageAnalytics.SemanticModel/`)
+- `powerbi/power_query_scripts.pq`
+- `project.pbix` (in the repository root)
+
+Follow the local FastAPI instructions below whenever running against `http://localhost:8000`.
 
 ---
 
@@ -8,12 +49,16 @@ This directory contains a ready-to-open **Power BI Project (`.pbip`)** and stand
 
 | File / Folder | Purpose |
 | :--- | :--- |
-| `FleetDamageAnalytics.pbip` | Power BI Project entry point (`version: "1.0"`) pointing to `FleetDamageAnalytics.Report` |
+| `FleetDamageAnalytics_Supabase.pbip` | Cloud Power BI Project entry point (`version: "1.0"`) pointing to `FleetDamageAnalytics_Supabase.Report` |
+| `FleetDamageAnalytics_Supabase.Report/` | Cloud report descriptor (`definition.pbir`), two-page layout (`report.json`), and `CY19SU06.json` base theme |
+| `FleetDamageAnalytics_Supabase.SemanticModel/` | Cloud TMSL model (`FleetDamageAnalytics_Supabase`) pulling from Supabase PostgREST `/rest/v1/pbi_*` views |
+| `supabase_power_query_scripts.pq` | Standalone Power Query M scripts for Supabase PostgREST HTTPS import |
+| `FleetDamageAnalytics.pbip` | Local Power BI Project entry point (`version: "1.0"`) pointing to `FleetDamageAnalytics.Report` |
 | `FleetDamageAnalytics.Report/definition.pbir` | Report descriptor (`version: "1.0"`) bound via `byPath` to `../FleetDamageAnalytics.SemanticModel` |
 | `FleetDamageAnalytics.Report/report.json` | PBIR-Legacy two-page report layout (`Fleet Damage Overview`, `Maintenance Priority & Dispatches`) |
 | `FleetDamageAnalytics.SemanticModel/definition.pbism` | Semantic model descriptor (`version: "1.0"`) |
 | `FleetDamageAnalytics.SemanticModel/model.bim` | TMSL model definition with 4 live Web Connector tables, star-schema relationships, and 9 DAX measures |
-| `power_query_scripts.pq` | Standalone Power Query M scripts for manual `.pbix` import |
+| `power_query_scripts.pq` | Standalone Power Query M scripts for manual local `.pbix` import |
 
 ---
 

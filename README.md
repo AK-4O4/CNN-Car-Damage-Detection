@@ -5,7 +5,7 @@ A computer vision and fleet maintenance platform built for the Data Science Lab 
 - **GitHub repository:** [https://github.com/AK-4O4/CNN-Car-Damage-Detection](https://github.com/AK-4O4/CNN-Car-Damage-Detection)
 - **CCA project report:** [`docs/CCA_Project_Report.pdf`](docs/CCA_Project_Report.pdf) (21 pages; source HTML in [`docs/report_source.html`](docs/report_source.html))
 - **Presentation deck:** [`docs/Fleet_Damage_Detection_Presentation.pptx`](docs/Fleet_Damage_Detection_Presentation.pptx) (9 animated slides; HTML preview in [`docs/slides_preview.html`](docs/slides_preview.html))
-- **Live deployment:** `[Streamlit Live URL (add after deploy)]`
+- **Live deployment:** [https://cnn-car-damage-detection.streamlit.app/](https://cnn-car-damage-detection.streamlit.app/)
 - **Project team (BSCS-F23 VII):** Muhammad Abdullah (`235133`), Sarmad Irfan (`235124`), Zohaib Hassan (`235163`)
 
 The system detects six exterior damage classes (`dent`, `scratch`, `crack`, `glass_shatter`, `lamp_broken`, `tire_flat`) from vehicle photos, generates Grad-CAM heatmaps and bounding boxes, calculates weighted safety severity scores (`0 to 100`), creates Critical and High repair dispatch tickets automatically, exports CSV and four-sheet Excel workbooks, and feeds live tables into Microsoft Power BI.
@@ -205,3 +205,11 @@ Set-Location backend
 3. Click Create app -> Deploy a public app from GitHub, then select `AK-4O4/CNN-Car-Damage-Detection` and branch `main`.
 4. Under Advanced settings, set the Python version to `3.11` or `3.12` so Linux wheels resolve cleanly for `tensorflow-cpu>=2.18.0` and `keras>=3.13.0`.
 5. Set the main file path to `streamlit_app.py`, confirm `.streamlit/config.toml` and `requirements.txt` sit at the repository root, and click Deploy.
+
+### Supabase PostgreSQL Cloud Sync
+
+When `DATABASE_URL` is configured, `streamlit_app.py` and the FastAPI backend write fleet telemetry to Supabase PostgreSQL. When `DATABASE_URL` is unset, the database module falls back automatically to local SQLite (`backend/storage/fleet_damage.db`).
+
+- Copy [`.env.example`](.env.example) to `.env` for local runs, or add `DATABASE_URL` in Streamlit Community Cloud App Settings -> Secrets (`st.secrets["DATABASE_URL"]` or `st.secrets["supabase"]["database_url"]`).
+- [`backend/sql/supabase_schema.sql`](backend/sql/supabase_schema.sql) defines five PostgreSQL tables (`batches`, `inspections`, `detections`, `dispatches`, `dispatch_logs`) with Row Level Security enabled and four `security_invoker = true` Power BI views (`pbi_batches`, `pbi_inspections`, `pbi_detections`, `pbi_dispatches`). On Streamlit Community Cloud, uploaded images and Grad-CAM overlays stay on ephemeral container disk while CNN probabilities, bounding boxes, severity scores, and dispatch tickets persist in Supabase.
+- Open [`powerbi/FleetDamageAnalytics_Supabase.pbip`](powerbi/FleetDamageAnalytics_Supabase.pbip) (or paste [`powerbi/supabase_power_query_scripts.pq`](powerbi/supabase_power_query_scripts.pq) into Blank Queries) with Anonymous authentication to sync cloud uploads over HTTPS, or connect Power BI Desktop directly to the Supabase Session Pooler on port `5432` to read the four `pbi_*` views. Local [`powerbi/FleetDamageAnalytics.pbip`](powerbi/FleetDamageAnalytics.pbip) (`http://localhost:8000`) and [`project.pbix`](project.pbix) stay preserved for local and offline reporting.

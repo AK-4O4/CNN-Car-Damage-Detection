@@ -702,7 +702,7 @@ def _build_html() -> str:
         <div class="cover-meta-label">GitHub repository</div>
         <div><a href="https://github.com/AK-4O4/CNN-Car-Damage-Detection">https://github.com/AK-4O4/CNN-Car-Damage-Detection</a></div>
         <div class="cover-meta-label">Live deployment URL</div>
-        <div>[Streamlit Live URL (add after deploy)]</div>
+        <div><a href="https://cnn-car-damage-detection.streamlit.app/">https://cnn-car-damage-detection.streamlit.app/</a></div>
       </div>
     </div>
 
@@ -1761,7 +1761,7 @@ def _build_html() -> str:
 <h2 class="sub-title">14.1 Repository and deployment links</h2>
 <ul>
   <li><strong>GitHub repository:</strong> <a href="https://github.com/AK-4O4/CNN-Car-Damage-Detection">https://github.com/AK-4O4/CNN-Car-Damage-Detection</a></li>
-  <li><strong>Live application URL (optional bonus):</strong> [Streamlit Live URL (add after deploy)]</li>
+  <li><strong>Live application URL (optional bonus):</strong> <a href="https://cnn-car-damage-detection.streamlit.app/">https://cnn-car-damage-detection.streamlit.app/</a></li>
 </ul>
 
 <h2 class="sub-title">14.2 References</h2>
